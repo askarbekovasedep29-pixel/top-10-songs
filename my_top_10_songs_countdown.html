@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Top 10 Songs — Personal Music Chart</title>
+  <!-- Tailwind CSS via CDN for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans for editorial music-chart typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            emeraldDeep: '#0F5132',
+            emeraldMid: '#198754',
+            emeraldMint: '#20C997',
+            emeraldSoft: '#E8F5E9',
+            canvasWhite: '#FFFFFF',
+            canvasOff: '#F8FAF9',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Editorial Animations & Audio Visualizer Bars */
+    body {
+      background-color: #F8FAF9;
+      color: #0F5132;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle glassmorphism for sticky header & bottom player */
+    .glass-white {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .glass-emerald {
+      background: rgba(15, 81, 50, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Visualizer Equalizer Animation */
+    @keyframes eqPulse1 {
+      0%, 100% { height: 25%; }
+      50% { height: 95%; }
+    }
+    @keyframes eqPulse2 {
+      0%, 100% { height: 85%; }
+      35% { height: 20%; }
+      75% { height: 100%; }
+    }
+    @keyframes eqPulse3 {
+      0%, 100% { height: 40%; }
+      45% { height: 90%; }
+      80% { height: 30%; }
+    }
+    @keyframes eqPulse4 {
+      0%, 100% { height: 70%; }
+      50% { height: 25%; }
+    }
+
+    .eq-bar {
+      width: 3px;
+      border-radius: 9999px;
+      transition: height 0.2s ease;
+    }
+
+    .playing .eq-bar-1 { animation: eqPulse1 0.75s ease-in-out infinite; }
+    .playing .eq-bar-2 { animation: eqPulse2 0.65s ease-in-out infinite; }
+    .playing .eq-bar-3 { animation: eqPulse3 0.85s ease-in-out infinite; }
+    .playing .eq-bar-4 { animation: eqPulse4 0.70s ease-in-out infinite; }
+
+    .paused .eq-bar {
+      height: 22% !important;
+      animation: none !important;
+    }
+
+    /* Smooth card transitions & entrance */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .track-card-anim {
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Range Input for Audio Scrubber */
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].scrubber::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #20C997;
+      border: 2px solid #FFFFFF;
+      margin-top: -4px;
+      box-shadow: 0 2px 6px rgba(15, 81, 50, 0.35);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].scrubber:hover::-webkit-slider-thumb {
+      transform: scale(1.2);
+    }
+
+    /* Crown gentle float */
+    @keyframes crownFloat {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
+    .crown-float {
+      animation: crownFloat 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-32 selection:bg-emeraldSoft selection:text-emeraldDeep">
+
+  <!-- Top Editorial Navigation / Header -->
+  <header class="sticky top-0 z-30 glass-white border-b border-emerald-900/10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emeraldDeep to-emeraldMid flex items-center justify-center text-white shadow-md shadow-emerald-900/15">
+          <!-- Vinyl / Disc SVG Icon -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 3v2M12 19v2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-emeraldMid block">Curated Chart</span>
+          <h1 class="font-display font-extrabold text-lg sm:text-xl text-emeraldDeep leading-tight">My Top 10 Songs</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="playAllBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-emeraldDeep hover:bg-emeraldMid text-white text-xs sm:text-sm font-semibold shadow-sm hover:shadow transition-all active:scale-95">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span>Play Chart</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-10">
+
+    <!-- Editorial Hero Spotlight for #1 Crown Favorite -->
+    <section id="crownHero" class="relative overflow-hidden rounded-3xl bg-white border border-emerald-900/10 shadow-xl shadow-emerald-950/[0.04] p-6 sm:p-8 mb-8 transition-all">
+      <!-- Decorative Emerald Background Accents -->
+      <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emeraldSoft/80 blur-2xl pointer-events-none"></div>
+      <div class="absolute right-12 -bottom-20 w-48 h-48 rounded-full bg-emeraldMint/15 blur-xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emeraldSoft border border-emeraldMid/20 text-emeraldDeep text-xs font-bold tracking-wide">
+            <span class="crown-float inline-block text-emeraldMid">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+              </svg>
+            </span>
+            <span>#1 CROWN FAVORITE • ALL-TIME TOP SPOT</span>
+          </div>
+
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-emeraldDeep tracking-tight">
+            What you want, joyride
+          </h2>
+
+          <p id="heroVibePreview" class="text-sm sm:text-base text-emeraldDeep/75 leading-relaxed">
+            Undisputed #1 on the chart — pure euphoria, windows-down energy, and effortless replay value.
+          </p>
+
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <button onclick="selectAndPlayTrack(1)" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-emeraldMid hover:bg-emeraldDeep text-white font-semibold text-sm shadow-md shadow-emeraldMid/25 transition-all active:scale-95">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span>Spin #1 Track</span>
+            </button>
+            <button onclick="toggleHeart(1, event)" id="heroHeartBtn" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-canvasOff hover:bg-emeraldSoft border border-emerald-900/10 text-emeraldDeep font-semibold text-sm transition-all">
+              <span id="heroHeartIcon">♥</span>
+              <span>Favorite</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Giant Editorial Rank Badge -->
+        <div class="flex md:flex-col items-center justify-between md:justify-center bg-gradient-to-br from-emeraldSoft via-white to-emeraldSoft/60 border border-emeraldMid/20 rounded-3xl px-6 py-5 md:w-44 md:h-44 shrink-0 shadow-inner">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-emeraldMid">Rank</span>
+          <span class="font-display font-extrabold text-6xl sm:text-7xl text-emeraldDeep leading-none">#1</span>
+          <span class="text-[11px] font-semibold text-emeraldDeep/70">Peak Position</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Toolbar: Sort Order Toggle, Filter & Search -->
+    <section class="bg-white rounded-2xl border border-emerald-900/10 p-3 sm:p-4 mb-6 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <!-- Search Bar -->
+      <div class="relative flex-1">
+        <svg class="w-4 h-4 text-emeraldMid absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search songs or personal vibe notes..."
+          class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-canvasOff border border-emerald-900/10 text-sm text-emeraldDeep placeholder:text-emeraldDeep/45 focus:outline-none focus:ring-2 focus:ring-emeraldMint focus:bg-white transition-all"
+        />
+        <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-emeraldDeep/50 hover:text-emeraldDeep px-1.5 py-0.5 rounded">
+          ✕
+        </button>
+      </div>
+
+      <!-- Filter & Sort Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Favorites Only Filter -->
+        <button id="favFilterBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-900/10 bg-canvasOff hover:bg-emeraldSoft text-emeraldDeep text-xs sm:text-sm font-semibold transition-all">
+          <span id="favFilterHeart" class="text-emeraldMid">♡</span>
+          <span>Favorites</span>
+          <span id="favCountBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full bg-emeraldSoft text-emeraldDeep text-[11px] font-bold">1</span>
+        </button>
+
+        <!-- Countdown (10 -> 1) vs Ascending (1 -> 10) Segmented Toggle -->
+        <div class="inline-flex p-1 rounded-xl bg-canvasOff border border-emerald-900/10" role="group" aria-label="Sort order">
+          <button id="sortCountdownBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emeraldDeep text-white shadow-sm transition-all">
+            10 → 1 Countdown
+          </button>
+          <button id="sortAscendingBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-emeraldDeep/75 hover:text-emeraldDeep transition-all">
+            1 → 10 Top First
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chart Status Info Line -->
+    <div class="flex items-center justify-between px-1 mb-3 text-xs font-semibold text-emeraldDeep/65">
+      <span id="chartStatusLabel">Showing 10 tracks • Countdown Order (10 down to 1)</span>
+      <span class="hidden sm:inline">Click any track to play & add a personal vibe note</span>
+    </div>
+
+    <!-- Songs List Container -->
+    <section id="songsContainer" class="space-y-3.5" aria-label="Top 10 Songs List">
+      <!-- Track cards dynamically rendered here -->
+    </section>
+
+    <!-- Empty Search State -->
+    <div id="emptyState" class="hidden text-center py-14 px-6 bg-white rounded-3xl border border-emerald-900/10">
+      <div class="w-12 h-12 rounded-2xl bg-emeraldSoft text-emeraldMid flex items-center justify-center mx-auto mb-3 text-xl font-bold">♪</div>
+      <h3 class="font-display font-bold text-lg text-emeraldDeep">No matching tracks found</h3>
+      <p class="text-sm text-emeraldDeep/65 mt-1 mb-4">Try clearing your search or toggling off the favorites filter.</p>
+      <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldMid transition-colors">
+        Reset Filters
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Simulated 'Now Playing' Bottom Mini-Player Bar -->
+  <footer id="nowPlayingBar" class="fixed bottom-0 inset-x-0 z-40 glass-emerald text-white border-t border-emeraldMint/25 shadow-2xl transition-transform duration-300">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5">
+      
+      <!-- Scrubber Progress Bar -->
+      <div class="flex items-center gap-3 mb-2">
+        <span id="currentTimeLabel" class="text-[11px] font-mono text-emeraldSoft/80 w-9 text-right">0:00</span>
+        <input
+          id="progressScrubber"
+          type="range"
+          min="0"
+          max="100"
+          value="0"
+          aria-label="Track progress"
+          class="scrubber flex-1 h-1.5 rounded-full bg-white/20"
+        />
+        <span id="durationLabel" class="text-[11px] font-mono text-emeraldSoft/80 w-9">3:24</span>
+      </div>
+
+      <!-- Player Controls & Track Details -->
+      <div class="flex items-center justify-between gap-4">
+        
+        <!-- Left: Active Song & Visualizer -->
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <div id="playerRankBadge" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emeraldMid/40 border border-emeraldMint/40 flex items-center justify-center font-display font-extrabold text-sm sm:text-base text-emeraldMint shrink-0">
+            #1
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emeraldMint/20 text-emeraldMint">
+                Now Playing
+              </span>
+              <!-- Animated Green Audio Visualizer Bars -->
+              <div id="playerVisualizer" class="paused flex items-end gap-[2.5px] h-3.5 px-1" aria-hidden="true">
+                <span class="eq-bar eq-bar-1 bg-emeraldMint"></span>
+                <span class="eq-bar eq-bar-2 bg-white"></span>
+                <span class="eq-bar eq-bar-3 bg-emeraldMint"></span>
+                <span class="eq-bar eq-bar-4 bg-emeraldSoft"></span>
+              </div>
+            </div>
+            <p id="playerTitle" class="font-display font-bold text-sm sm:text-base text-white truncate mt-0.5">
+              What you want, joyride
+            </p>
+          </div>
+        </div>
+
+        <!-- Center/Right: Transport Controls -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Previous Track (moves towards #10 or #1 depending on chart) -->
+          <button id="prevTrackBtn" title="Previous Track" class="p-2.5 rounded-full hover:bg-white/10 text-emeraldSoft hover:text-white transition-colors active:scale-90" aria-label="Previous track">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+
+          <!-- Play / Pause Main Button -->
+          <button id="playPauseBtn" title="Play / Pause" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-emeraldMint hover:bg-white text-emeraldDeep flex items-center justify-center shadow-lg shadow-black/25 transition-all active:scale-95" aria-label="Play or Pause">
+            <svg id="playIcon" class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pauseIcon" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+
+          <!-- Next Track -->
+          <button id="nextTrackBtn" title="Next Track" class="p-2.5 rounded-full hover:bg-white/10 text-emeraldSoft hover:text-white transition-colors active:scale-90" aria-label="Next track">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Pill (Replaces any browser alerts cleanly) -->
+  <div id="toastNotification" class="fixed top-20 right-4 sm:right-6 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-2xl bg-emeraldDeep text-white text-xs sm:text-sm font-semibold shadow-xl border border-emeraldMint/30 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emeraldMint"></span>
+      <span id="toastText">Saved vibe note</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Exact Top 10 Songs Data Structure
+     * Preserving the exact titles and rankings provided by the user.
+     */
+    const initialSongs = [
+      {
+        rank: 10,
+        title: "Break from Toronto",
+        durationSec: 158, // 2:38
+        defaultTag: "Late Night Drive",
+        note: "Moody atmospheric opener that sets the tone for the entire countdown.",
+        liked: false
+      },
+      {
+        rank: 9,
+        title: "Trust issues",
+        durationSec: 221, // 3:41
+        defaultTag: "Midnight Reflection",
+        note: "Unfiltered, hypnotic production that hits harder every single listen.",
+        liked: false
+      },
+      {
+        rank: 8,
+        title: "Back to friends",
+        durationSec: 199, // 3:19
+        defaultTag: "Bittersweet Indie",
+        note: "Raw emotion wrapped in an unforgettable melodic hook.",
+        liked: false
+      },
+      {
+        rank: 7,
+        title: "Past life",
+        durationSec: 214, // 3:34
+        defaultTag: "Nostalgic Glow",
+        note: "Feels like flipping through faded polaroids on a quiet Sunday afternoon.",
+        liked: false
+      },
+      {
+        rank: 6,
+        title: "Mystery of love",
+        durationSec: 248, // 4:08
+        defaultTag: "Acoustic Cinema",
+        note: "Delicate strings and pure warmth — timeless acoustic perfection.",
+        liked: false
+      },
+      {
+        rank: 5,
+        title: "Ain't in LA",
+        durationSec: 185, // 3:05
+        defaultTag: "Sunset Groove",
+        note: "Crisp rhythm and effortless cool entering the top five.",
+        liked: false
+      },
+      {
+        rank: 4,
+        title: "Secondhand",
+        durationSec: 206, // 3:26
+        defaultTag: "Velvet Soul",
+        note: "Rich textures and a chorus that stays stuck in your head for days.",
+        liked: false
+      },
+      {
+        rank: 3,
+        title: "TBH",
+        durationSec: 192, // 3:12
+        defaultTag: "Bronze Podium",
+        note: "Honest, sharp, and endlessly replayable — easily earns the #3 podium spot.",
+        liked: false
+      },
+      {
+        rank: 2,
+        title: "Go",
+        durationSec: 176, // 2:56
+        defaultTag: "Runner-Up Anthem",
+        note: "High-momentum pulse that builds all the way to the final second.",
+        liked: false
+      },
+      {
+        rank: 1,
+        title: "What you want, joyride",
+        durationSec: 204, // 3:24
+        defaultTag: "Crown #1 Favorite",
+        note: "Undisputed #1 on the chart — pure euphoria, windows-down energy, and effortless replay value.",
+        liked: true
+      }
+    ];
+
+    // Load saved user customizations (likes & personal vibe notes) from localStorage if available
+    let songs = loadSongsState();
+
+    // Application State
+    let sortMode = 'countdown'; // 'countdown' (10 -> 1) or 'ascending' (1 -> 10)
+    let searchQuery = '';
+    let favoritesOnly = false;
+    let expandedRank = 1; // Currently expanded card rank
+    let currentTrackRank = 1; // Currently loaded track in mini-player
+    let isPlaying = false;
+    let currentElapsedSec = 0;
+    let playbackInterval = null;
+    let toastTimeout = null;
+
+    function loadSongsState() {
+      try {
+        const saved = localStorage.getItem('top10_emerald_chart_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          // Merge saved notes & likes with canonical titles/ranks
+          return initialSongs.map(base => {
+            const match = parsed.find(p => p.rank === base.rank);
+            return match
+              ? { ...base, note: match.note !== undefined ? match.note : base.note, liked: !!match.liked }
+              : base;
+          });
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+      return JSON.parse(JSON.stringify(initialSongs));
+    }
+
+    function saveSongsState() {
+      try {
+        localStorage.setItem('top10_emerald_chart_v1', JSON.stringify(songs));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    // Format seconds into M:SS
+    function formatTime(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = Math.floor(totalSeconds % 60);
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    // Show subtle non-blocking toast message
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      const toastText = document.getElementById('toastText');
+      toastText.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    // Render Hero #1 Sync
+    function syncHeroSpotlight() {
+      const topSong = songs.find(s => s.rank === 1);
+      if (!topSong) return;
+      document.getElementById('heroVibePreview').textContent = topSong.note || "Undisputed #1 on the chart!";
+      const heroHeartBtn = document.getElementById('heroHeartBtn');
+      const heroHeartIcon = document.getElementById('heroHeartIcon');
+      if (topSong.liked) {
+        heroHeartIcon.textContent = '♥';
+        heroHeartBtn.classList.add('bg-emeraldSoft', 'border-emeraldMid/30', 'text-emeraldDeep');
+      } else {
+        heroHeartIcon.textContent = '♡';
+        heroHeartBtn.classList.remove('bg-emeraldSoft', 'border-emeraldMid/30');
+      }
+    }
+
+    // Render Track Cards List
+    function renderSongs() {
+      const container = document.getElementById('songsContainer');
+      const emptyState = document.getElementById('emptyState');
+      const statusLabel = document.getElementById('chartStatusLabel');
+
+      // Update favorite counter badge
+      const favCount = songs.filter(s => s.liked).length;
+      document.getElementById('favCountBadge').textContent = favCount;
+
+      // Filter songs
+      let filtered = songs.filter(song => {
+        const matchesSearch =
+          song.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          (song.note && song.note.toLowerCase().includes(searchQuery.toLowerCase())) ||
+          String(song.rank) === searchQuery.trim();
+        const matchesFav = !favoritesOnly || song.liked;
+        return matchesSearch && matchesFav;
+      });
+
+      // Sort songs
+      filtered.sort((a, b) => {
+        return sortMode === 'countdown' ? b.rank - a.rank : a.rank - b.rank;
+      });
+
+      // Update status text
+      const orderText = sortMode === 'countdown' ? 'Countdown Order (10 down to 1)' : 'Top-First Order (1 to 10)';
+      statusLabel.textContent = `Showing ${filtered.length} of 10 tracks • ${orderText}`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = '';
+
+      filtered.forEach((song, idx) => {
+        const isCurrent = song.rank === currentTrackRank;
+        const isExpanded = song.rank === expandedRank;
+        const isNumberOne = song.rank === 1;
+
+        const card = document.createElement('article');
+        card.style.animationDelay = `${idx * 35}ms`;
+        card.className = `track-card-anim group rounded-2xl transition-all duration-200 border ${
+          isCurrent
+            ? 'bg-emeraldSoft/55 border-emeraldMid shadow-md shadow-emerald-900/10'
+            : isNumberOne
+              ? 'bg-white border-emeraldMid/40 shadow-sm hover:border-emeraldMid'
+              : 'bg-white border-emerald-900/10 hover:border-emeraldMid/40 hover:shadow-md hover:shadow-emerald-950/[0.03]'
+        }`;
+
+        // Rank Pill Styling
+        let rankBadgeClasses = 'bg-canvasOff text-emeraldDeep border border-emerald-900/10';
+        if (song.rank === 1) {
+          rankBadgeClasses = 'bg-gradient-to-br from-emeraldDeep to-emeraldMid text-white shadow-sm';
+        } else if (song.rank <= 3) {
+          rankBadgeClasses = 'bg-emeraldSoft text-emeraldDeep border border-emeraldMid/25';
+        }
+
+        card.innerHTML = `
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 cursor-pointer" onclick="handleCardClick(${song.rank})">
+            
+            <!-- Left: Rank Number & Play Trigger -->
+            <div class="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+              <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${rankBadgeClasses} flex flex-col items-center justify-center shrink-0 font-display font-extrabold transition-transform group-hover:scale-105">
+                ${isNumberOne ? `
+                  <svg class="w-3.5 h-3.5 text-emeraldMint fill-current -mb-0.5" viewBox="0 0 24 24">
+                    <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5z"/>
+                  </svg>
+                ` : ''}
+                <span class="text-base sm:text-lg leading-none">${song.rank}</span>
+              </div>
+
+              <!-- Title & Vibe Subtitle -->
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-display font-bold text-base sm:text-lg text-emeraldDeep truncate">
+                    ${escapeHtml(song.title)}
+                  </h3>
+                  ${isNumberOne ? `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emeraldDeep text-white text-[10px] font-bold uppercase tracking-wider">
+                      ★ Top Spot
+                    </span>
+                  ` : `
+                    <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-canvasOff text-emeraldDeep/65 text-[11px] font-medium border border-emerald-900/5">
+                      ${escapeHtml(song.defaultTag)}
+                    </span>
+                  `}
+                </div>
+                <p class="text-xs sm:text-sm text-emeraldDeep/65 truncate mt-0.5">
+                  ${escapeHtml(song.note || 'Tap to add your personal vibe note...')}
+                </p>
+              </div>
+            </div>
+
+            <!-- Right: Visualizer (if active), Duration, Heart & Expand Chevron -->
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+              ${isCurrent ? `
+                <div class="${isPlaying ? 'playing' : 'paused'} hidden sm:flex items-end gap-[2.5px] h-4 px-2 py-0.5 rounded-lg bg-emeraldSoft border border-emeraldMid/20" title="${isPlaying ? 'Playing' : 'Paused'}">
+                  <span class="eq-bar eq-bar-1 bg-emeraldMid"></span>
+                  <span class="eq-bar eq-bar-2 bg-emeraldDeep"></span>
+                  <span class="eq-bar eq-bar-3 bg-emeraldMint"></span>
+                  <span class="eq-bar eq-bar-4 bg-emeraldMid"></span>
+                </div>
+              ` : ''}
+
+              <span class="hidden md:inline-block text-xs font-mono font-medium text-emeraldDeep/55 px-1">
+                ${formatTime(song.durationSec)}
+              </span>
+
+              <!-- Play/Pause Quick Circle Button -->
+              <button
+                onclick="togglePlayTrack(${song.rank}, event)"
+                title="${isCurrent && isPlaying ? 'Pause' : 'Play'} ${escapeHtml(song.title)}"
+                class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all ${
+                  isCurrent && isPlaying
+                    ? 'bg-emeraldDeep text-white shadow-sm'
+                    : 'bg-emeraldSoft/80 hover:bg-emeraldMid text-emeraldDeep hover:text-white'
+                }"
+                aria-label="Play ${escapeHtml(song.title)}"
+              >
+                ${isCurrent && isPlaying
+                  ? `<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
+                  : `<svg class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`
+                }
+              </button>
+
+              <!-- Heart Favorite Button -->
+              <button
+                onclick="toggleHeart(${song.rank}, event)"
+                title="${song.liked ? 'Remove from Favorites' : 'Add to Favorites'}"
+                class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-base sm:text-lg transition-all hover:bg-emeraldSoft ${
+                  song.liked ? 'text-emeraldMid scale-105' : 'text-emeraldDeep/35 hover:text-emeraldMid'
+                }"
+                aria-label="Favorite ${escapeHtml(song.title)}"
+              >
+                ${song.liked ? '♥' : '♡'}
+              </button>
+
+              <!-- Expand Details Toggle -->
+              <button
+                onclick="toggleExpand(${song.rank}, event)"
+                title="Personal Vibe Note"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-emeraldDeep/50 hover:text-emeraldDeep hover:bg-canvasOff transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}"
+                aria-label="Toggle vibe note editor"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Expandable Drawer: Personal Vibe Note Editor & Quick Actions -->
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 border-t border-emerald-900/10 bg-canvasOff/60 rounded-b-2xl" onclick="event.stopPropagation()">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2 pt-2">
+                <label for="note-input-${song.rank}" class="text-xs font-bold uppercase tracking-wider text-emeraldMid flex items-center gap-1.5">
+                  <span>✎ Personal Vibe Note for #${song.rank}</span>
+                </label>
+                <div class="flex flex-wrap gap-1.5">
+                  ${['Late Night', 'On Repeat', 'All-Time Classic', 'Pure Energy'].map(tag => `
+                    <button
+                      type="button"
+                      onclick="appendQuickVibe(${song.rank}, '${tag}')"
+                      class="px-2.5 py-0.5 rounded-full bg-white hover:bg-emeraldSoft border border-emerald-900/10 text-[11px] font-semibold text-emeraldDeep transition-colors"
+                    >
+                      + ${tag}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  id="note-input-${song.rank}"
+                  type="text"
+                  value="${escapeHtml(song.note)}"
+                  placeholder="Write why this track made your Top 10..."
+                  onkeydown="if(event.key === 'Enter') saveVibeNote(${song.rank})"
+                  class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-emerald-900/15 text-xs sm:text-sm text-emeraldDeep focus:outline-none focus:ring-2 focus:ring-emeraldMint"
+                />
+                <button
+                  type="button"
+                  onclick="saveVibeNote(${song.rank})"
+                  class="px-4 py-2 rounded-xl bg-emeraldDeep hover:bg-emeraldMid text-white text-xs font-semibold transition-colors shrink-0"
+                >
+                  Save Note
+                </button>
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // HTML Sanitizer helper
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Card Click Handler: Plays track & expands its note drawer
+    function handleCardClick(rank) {
+      expandedRank = rank;
+      selectAndPlayTrack(rank);
+    }
+
+    function toggleExpand(rank, event) {
+      if (event) event.stopPropagation();
+      expandedRank = expandedRank === rank ? null : rank;
+      renderSongs();
+    }
+
+    // Heart / Favorite Toggle
+    function toggleHeart(rank, event) {
+      if (event) event.stopPropagation();
+      const song = songs.find(s => s.rank === rank);
+      if (!song) return;
+      song.liked = !song.liked;
+      saveSongsState();
+      syncHeroSpotlight();
+      renderSongs();
+      showToast(song.liked ? `Added "${song.title}" to Favorites` : `Removed "${song.title}" from Favorites`);
+    }
+
+    // Save Vibe Note
+    function saveVibeNote(rank) {
+      const input = document.getElementById(`note-input-${rank}`);
+      if (!input) return;
+      const song = songs.find(s => s.rank === rank);
+      if (!song) return;
+      song.note = input.value.trim();
+      saveSongsState();
+      syncHeroSpotlight();
+      renderSongs();
+      showToast(`Updated vibe note for #${rank}`);
+    }
+
+    function appendQuickVibe(rank, tag) {
+      const input = document.getElementById(`note-input-${rank}`);
+      if (!input) return;
+      const current = input.value.trim();
+      input.value = current ? `${current} • ${tag}` : tag;
+      saveVibeNote(rank);
+    }
+
+    // Audio Player Simulation Logic
+    function selectAndPlayTrack(rank) {
+      const song = songs.find(s => s.rank === rank);
+      if (!song) return;
+
+      if (currentTrackRank !== rank) {
+        currentTrackRank = rank;
+        currentElapsedSec = 0;
+      }
+      isPlaying = true;
+      startPlaybackTimer();
+      updatePlayerUI();
+      renderSongs();
+    }
+
+    function togglePlayTrack(rank, event) {
+      if (event) event.stopPropagation();
+      if (currentTrackRank === rank) {
+        isPlaying = !isPlaying;
+        if (isPlaying) startPlaybackTimer();
+        else stopPlaybackTimer();
+        updatePlayerUI();
+        renderSongs();
+      } else {
+        selectAndPlayTrack(rank);
+      }
+    }
+
+    function startPlaybackTimer() {
+      stopPlaybackTimer();
+      playbackInterval = setInterval(() => {
+        if (!isPlaying) return;
+        const song = songs.find(s => s.rank === currentTrackRank);
+        if (!song) return;
+
+        currentElapsedSec += 1;
+        if (currentElapsedSec >= song.durationSec) {
+          // Auto-advance to next track in active order
+          playNextTrack();
+        } else {
+          updateScrubberOnly(song);
+        }
+      }, 1000);
+    }
+
+    function stopPlaybackTimer() {
+      if (playbackInterval) {
+        clearInterval(playbackInterval);
+        playbackInterval = null;
+      }
+    }
+
+    function updateScrubberOnly(song) {
+      const scrubber = document.getElementById('progressScrubber');
+      const currentLabel = document.getElementById('currentTimeLabel');
+      const pct = Math.min(100, Math.round((currentElapsedSec / song.durationSec) * 100));
+      scrubber.value = pct;
+      scrubber.style.background = `linear-gradient(to right, #20C997 ${pct}%, rgba(255,255,255,0.22) ${pct}%)`;
+      currentLabel.textContent = formatTime(currentElapsedSec);
+    }
+
+    function updatePlayerUI() {
+      const song = songs.find(s => s.rank === currentTrackRank) || songs[songs.length - 1];
+      document.getElementById('playerRankBadge').textContent = `#${song.rank}`;
+      document.getElementById('playerTitle').textContent = song.title;
+      document.getElementById('durationLabel').textContent = formatTime(song.durationSec);
+
+      const visualizer = document.getElementById('playerVisualizer');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+
+      if (isPlaying) {
+        visualizer.classList.remove('paused');
+        visualizer.classList.add('playing');
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+      } else {
+        visualizer.classList.remove('playing');
+        visualizer.classList.add('paused');
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+      }
+
+      updateScrubberOnly(song);
+    }
+
+    function getOrderedRanks() {
+      const sorted = [...songs].sort((a, b) =>
+        sortMode === 'countdown' ? b.rank - a.rank : a.rank - b.rank
+      );
+      return sorted.map(s => s.rank);
+    }
+
+    function playNextTrack() {
+      const order = getOrderedRanks();
+      const idx = order.indexOf(currentTrackRank);
+      const nextRank = order[(idx + 1) % order.length];
+      expandedRank = nextRank;
+      selectAndPlayTrack(nextRank);
+    }
+
+    function playPrevTrack() {
+      const order = getOrderedRanks();
+      const idx = order.indexOf(currentTrackRank);
+      const prevRank = order[(idx - 1 + order.length) % order.length];
+      expandedRank = prevRank;
+      selectAndPlayTrack(prevRank);
+    }
+
+    function resetFilters() {
+      searchQuery = '';
+      favoritesOnly = false;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      updateFavFilterButtonUI();
+      renderSongs();
+    }
+
+    function updateFavFilterButtonUI() {
+      const btn = document.getElementById('favFilterBtn');
+      const heart = document.getElementById('favFilterHeart');
+      if (favoritesOnly) {
+        btn.classList.remove('bg-canvasOff', 'text-emeraldDeep');
+        btn.classList.add('bg-emeraldDeep', 'text-white');
+        heart.textContent = '♥';
+        heart.classList.remove('text-emeraldMid');
+        heart.classList.add('text-emeraldMint');
+      } else {
+        btn.classList.add('bg-canvasOff', 'text-emeraldDeep');
+        btn.classList.remove('bg-emeraldDeep', 'text-white');
+        heart.textContent = '♡';
+        heart.classList.add('text-emeraldMid');
+        heart.classList.remove('text-emeraldMint');
+      }
+    }
+
+    // Wire up Event Listeners on DOM Ready
+    document.addEventListener('DOMContentLoaded', () => {
+      // Sort Buttons
+      const sortCountdownBtn = document.getElementById('sortCountdownBtn');
+      const sortAscendingBtn = document.getElementById('sortAscendingBtn');
+
+      sortCountdownBtn.addEventListener('click', () => {
+        sortMode = 'countdown';
+        sortCountdownBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emeraldDeep text-white shadow-sm transition-all';
+        sortAscendingBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-emeraldDeep/75 hover:text-emeraldDeep transition-all';
+        renderSongs();
+      });
+
+      sortAscendingBtn.addEventListener('click', () => {
+        sortMode = 'ascending';
+        sortAscendingBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emeraldDeep text-white shadow-sm transition-all';
+        sortCountdownBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-emeraldDeep/75 hover:text-emeraldDeep transition-all';
+        renderSongs();
+      });
+
+      // Search Input
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        if (searchQuery.length > 0) {
+          clearSearchBtn.classList.remove('hidden');
+        } else {
+          clearSearchBtn.classList.add('hidden');
+        }
+        renderSongs();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderSongs();
+      });
+
+      // Favorites Filter Button
+      document.getElementById('favFilterBtn').addEventListener('click', () => {
+        favoritesOnly = !favoritesOnly;
+        updateFavFilterButtonUI();
+        renderSongs();
+      });
+
+      // Play Chart Button in Header (starts from #10 in countdown or #1 in ascending)
+      document.getElementById('playAllBtn').addEventListener('click', () => {
+        const order = getOrderedRanks();
+        const firstRank = order[0];
+        expandedRank = firstRank;
+        selectAndPlayTrack(firstRank);
+        showToast(`Starting chart at #${firstRank}`);
+      });
+
+      // Bottom Mini-Player Controls
+      document.getElementById('playPauseBtn').addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        if (isPlaying) startPlaybackTimer();
+        else stopPlaybackTimer();
+        updatePlayerUI();
+        renderSongs();
+      });
+
+      document.getElementById('nextTrackBtn').addEventListener('click', playNextTrack);
+      document.getElementById('prevTrackBtn').addEventListener('click', playPrevTrack);
+
+      // Scrubber Seek Interaction
+      document.getElementById('progressScrubber').addEventListener('input', (e) => {
+        const song = songs.find(s => s.rank === currentTrackRank);
+        if (!song) return;
+        const pct = Number(e.target.value);
+        currentElapsedSec = Math.floor((pct / 100) * song.durationSec);
+        updateScrubberOnly(song);
+      });
+
+      // Initial Render
+      syncHeroSpotlight();
+      updatePlayerUI();
+      renderSongs();
+    });
+  </script>
+</body>
+</html>
